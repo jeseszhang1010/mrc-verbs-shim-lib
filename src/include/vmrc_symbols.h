@@ -60,6 +60,13 @@ struct vmrc_symbols_t {
   int (*mrc_get_qpn_internal)(struct mrc_qp *qp, uint32_t *qpn);
   int (*mrc_post_recv_internal)(struct mrc_qp *qp, struct ibv_recv_wr *wr, struct ibv_recv_wr **bad_wr);
   int (*mrc_post_send_internal)(struct mrc_qp *qp, struct ibv_send_wr *wr, struct ibv_send_wr **bad_wr);
+
+  /*
+   * Optional MRC accessor used by the provider-neutral extension framework to
+   * recover the genuine provider ibv_qp from an mrc_qp. May be NULL if the
+   * running libmrc does not export it.
+   */
+  struct ibv_qp *(*mrc_qp_get_verbs_qp_internal)(struct mrc_qp *qp);
 };
 
 /* Returns NULL if error. Otherwise returns a ptr to (struct vmrc_symbols_t*) with symbols loaded. */

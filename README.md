@@ -25,6 +25,29 @@ To install the shim library to a particular directory, run:
 make install PREFIX=<installation dir>
 ```
 
+## Provider extensions (optional)
+
+Some applications/CCLs call provider-specific direct-verbs helpers (e.g.
+`<provider>_dv_qp_set_*`) directly on the QP returned by `ibv_create_qp()`. Under
+the shim that QP is a dummy, so the genuine provider would reject it. The core
+shim stays provider-neutral and offers a small forwarding framework
+(`src/include/vmrc_provider.h`) that recovers the real provider QP (via the MRC
+`mrc_qp_get_verbs_qp` accessor) and forwards opaquely to the genuine, versioned
+provider symbol.
+
+Provider-specific symbol bindings live only under `providers/<name>/` and are
+compiled in on demand:
+
+```bash
+MRC_H_PATH=<Path to folder containing mrc.h> make VMRC_PROVIDER=<name> build
+```
+
+This adds `providers/<name>/vmrc_<name>.c` to the build and merges
+`providers/<name>/<name>.map` into the linker version script. A new provider is
+added by declaring each interceptor with `VMRC_DEFINE_QP_FORWARD(...)` and listing
+the exported symbols in the provider's `.map` fragment — no changes to the core
+sources are required.
+
 To quickly check if the shim library works, run:
 ```bash
 MRC_LIB_DIR=<folder containing libmrc.so and dependencies> MRC_LIB_SO=<vendor name for libmrc.so> ./check_sanity.sh

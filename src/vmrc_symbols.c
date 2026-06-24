@@ -52,6 +52,13 @@
     *cast = tmp;                                                       \
   } while (0)
 
+/* Optional symbol: leave the pointer NULL (and continue) if it is not present. */
+#define LOAD_MRC_SYM_OPTIONAL(handle, symbol, funcptr) \
+  do {                                                 \
+    void** cast = (void**)&funcptr;                    \
+    *cast = dlsym(handle, symbol);                     \
+  } while (0)
+
 struct vmrc_symbols_t* vmrc_symbols_get() {
   static struct vmrc_symbols_t* cache = NULL;
   if (cache != NULL) return cache;
@@ -129,6 +136,9 @@ struct vmrc_symbols_t* vmrc_symbols_get() {
   LOAD_MRC_SYM(mrc_handle, "mrc_get_qpn", cache->mrc_get_qpn_internal);
   LOAD_MRC_SYM(mrc_handle, "mrc_post_recv", cache->mrc_post_recv_internal);
   LOAD_MRC_SYM(mrc_handle, "mrc_post_send", cache->mrc_post_send_internal);
+
+  /* Optional: only needed by provider overlays (VMRC_DEFINE_QP_FORWARD). */
+  LOAD_MRC_SYM_OPTIONAL(mrc_handle, "mrc_qp_get_verbs_qp", cache->mrc_qp_get_verbs_qp_internal);
 
   return cache;
 
