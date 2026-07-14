@@ -64,14 +64,6 @@ This will build [v2.30.3-1](https://github.com/NVIDIA/nccl/tree/v2.30.3-1) branc
 
 On GB200, [GDRCopy](https://github.com/NVIDIA/gdrcopy/tree/v2.5.2) version >= 2.5.2 is needed to flush the NIC to GPU PCIe transactions via GDRCopy write over PCIe instead of using a loopback RDMA Read operation over RC queue pair.
 
-To run NCCL with shim using just the MRC backend,
-```
-cd tests/nccl
-# Prepare a file called `hostfile` with the ips of the nodes
-MRC_LIB_DIR=<Directory containing MRC shared lib> MRC_LIB_SO=<libmrc.so> ./run-script.sh <# of nodes> <collective> # For e.g., ./run-script.sh 2 sendrecv 
-```
-For additional information, please run: `./run-script.sh -h`.
-
 # General instructions to use mrc-verbs-shim-lib
 
 ## Requirements
